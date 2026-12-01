@@ -1,0 +1,40 @@
+name: Build Kirby Retro APK
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Extract Lemuroid source
+        run: |
+          unzip Lemuroid-Kirby-Retro-ready.zip -d source
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Build Android APK
+        working-directory: source/Lemuroid-Kirby-Retro
+        run: |
+          chmod +x gradlew
+          ./gradlew :lemuroid-app:assembleFreeDynamicDebug --no-daemon
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: Kirby-Retro-APK
+          path: source/Lemuroid-Kirby-Retro/lemuroid-app/build/outputs/apk/free/dynamic/debug/*.apk
